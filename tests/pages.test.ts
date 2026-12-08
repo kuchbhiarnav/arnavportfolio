@@ -188,10 +188,19 @@ describe('weight budgets', () => {
   it('leaves portfolio videos paused with native controls and defers the booking calendar', () => {
     for (const p of pages) {
       for (const video of p.doc.querySelectorAll('#intro-video, .project-video-hero video')) {
+        const src = video.getAttribute('src')!;
+        expect(existsSync(join(DIST, src)), p.route).toBe(true);
         expect(video.hasAttribute('autoplay'), p.route).toBe(false);
         expect(video.getAttribute('preload'), p.route).toBe('none');
         expect(video.hasAttribute('controls'), p.route).toBe(true);
       }
+    }
+    for (const [slug, filename] of [
+      ['groundwater-arsenic-decision-support', 'wh1-4k.mp4'],
+      ['parametric-insurance-plutas-insure', 'wh2-4k.mp4'],
+    ]) {
+      const page = pages.find((p) => p.route === `/projects/${slug}`)!;
+      expect(page.doc.querySelector('.project-video-hero video')?.getAttribute('src')).toBe(`/media/projects/${filename}`);
     }
     const contact = pages.find((p) => p.route === '/contact')!.doc;
     expect(contact.querySelector('.wt-front')?.getAttribute('aria-expanded')).toBe('false');

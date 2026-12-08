@@ -644,7 +644,20 @@ button.tile-link:focus-visible, a.tile-link:focus-visible { outline: none; }
 
 /* Project page video: full width, edge to edge, no border space */
 .article-detail-hero.project-video-hero { padding: 0; display: block; }
-.project-video-hero video { display: block; width: 100%; max-width: none; aspect-ratio: 16 / 9; height: auto; object-fit: cover; background: var(--blue); }
+.project-video-hero video { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; object-fit: contain; background: var(--blue); }
+
+/* Fullscreen uses the whole viewport for controls and fits the entire frame inside it. */
+video[controls]:is(:fullscreen, :-webkit-full-screen) {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  aspect-ratio: auto;
+  margin: 0;
+  object-fit: contain;
+  object-position: center;
+  background: #000;
+}
 
 /* Project cards: thumbnail by default, video plays over it on hover or focus */
 .tile-media { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; background: var(--blue); }

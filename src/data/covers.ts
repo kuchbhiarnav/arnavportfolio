@@ -22,8 +22,8 @@ export const caseCovers: Record<string, { logo: ImageMetadata; alt: string }> = 
   'parametric-insurance-plutas-insure': { logo: plutas, alt: 'Plutas.ai logo' },
 };
 
-/** Work Highlight videos: a silent 720p loop for the cards (hover) and a 1080p version with sound for the page. */
+/** Work Highlight videos: silent 720p card previews and 4K playback with sound on the detail pages. */
 export const caseVideos: Record<string, { card: string; page: string; poster: string; label: string }> = {
-  'groundwater-arsenic-decision-support': { card: '/media/projects/wh1', page: '/media/projects/wh1-hd.mp4', poster: '/media/projects/wh1.jpg', label: 'Video overview of the Bangladesh groundwater arsenic decision-support work' },
-  'parametric-insurance-plutas-insure': { card: '/media/projects/wh2', page: '/media/projects/wh2-hd.mp4', poster: '/media/projects/wh2.jpg', label: 'Video overview of building Plutas Insure' },
+  'groundwater-arsenic-decision-support': { card: '/media/projects/wh1', page: '/media/projects/wh1-4k.mp4', poster: '/media/projects/wh1.jpg', label: 'Video overview of the Bangladesh groundwater arsenic decision-support work' },
+  'parametric-insurance-plutas-insure': { card: '/media/projects/wh2', page: '/media/projects/wh2-4k.mp4', poster: '/media/projects/wh2.jpg', label: 'Video overview of building Plutas Insure' },
 };
