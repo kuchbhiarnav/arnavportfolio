@@ -162,6 +162,7 @@ button.tile-link:focus-visible, a.tile-link:focus-visible { outline: none; }
 .bio-label { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.72px; }
 .bio-body { font-size: clamp(16px, 1.5vw, 24px); line-height: 1.2; text-align: justify; }
 .bio-body strong { font-weight: 700; }
+.bio-body a, .bio-main a, .byline-value a, .contact-wrap .note a { text-decoration: underline; text-underline-offset: 0.16em; }
 .bio-link { display: inline-flex; align-items: center; gap: 6px; color: #1c40cf; font-size: 16px; font-weight: 600; min-height: 44px; }
 .bio-link:hover { gap: 10px; }
 .bio-link svg { width: 14px; height: 14px; }

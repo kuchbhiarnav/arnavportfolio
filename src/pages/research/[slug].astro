@@ -2,6 +2,8 @@
 import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
+import { personReference } from '../../data/seo';
+import { site } from '../../data/site';
 
 export async function getStaticPaths() {
   const all = await getCollection('research', (r) => !r.data.draft);
@@ -11,17 +13,19 @@ const { entry } = Astro.props;
 const d = entry.data;
 const { Content } = await render(entry);
 const others = (await getCollection('research', (r) => !r.data.draft && r.id !== entry.id)).sort((a, b) => a.data.order - b.data.order).slice(0, 2);
-const abs = (p: string) => (Astro.site ? new URL(p, Astro.site).href : undefined);
+const origin = Astro.site!;
+const groundwater = entry.id === 'gsa-connects-2024-climate-resilient-dss' || entry.id === 'gsa-connects-2025-arsenic-mitigation';
 const work = {
-  '@context': 'https://schema.org', '@type': 'CreativeWork', name: d.title, url: abs(`/research/${entry.id}`),
-  author: d.authors.map((n) => ({ '@type': 'Person', name: n })),
+  '@context': 'https://schema.org', '@type': 'ScholarlyArticle', headline: d.title, url: new URL(`/research/${entry.id}`, origin).href,
+  description: d.cardLine,
+  author: d.authors.map((name: string) => name === site.name ? personReference(origin) : { '@type': 'Person', name }),
   // The source's presentation date as `dateCreated`; never presented as a publication date.
   ...(d.isoDate ? { dateCreated: d.isoDate } : {}), sameAs: d.links.map((l) => l.url),
 };
 const dateLabel = d.publishedLabel ? 'Published' : 'Presented';
 const dateValue = d.publishedLabel ?? d.dateLabel;
 ---
-<Base path={`/research/${entry.id}`} title={d.title} description={`${d.type} at ${d.event.split('(')[0]!.trim()}, ${d.dateLabel}. Arnav is listed as ${d.arnavPosition.toLowerCase()}. ${d.title.length > 90 ? d.title.slice(0, 87) + '…' : d.title}`} ogType="article" jsonLd={work}>
+<Base path={`/research/${entry.id}`} title={d.title} description={d.cardLine} ogType="article" jsonLd={work}>
   <header class="article-detail-header">
     <div class="article-detail-meta"><span>Research</span><span aria-hidden="true">·</span><span>{d.readTime}</span></div>
     <h1 class="article-detail-title">{d.title}</h1>
@@ -34,7 +38,7 @@ const dateValue = d.publishedLabel ?? d.dateLabel;
   <div class="article-detail-byline">
     <dl class="article-byline-meta">
       <div class="byline-item"><dt class="byline-label">{dateLabel}</dt><dd class="byline-value">{dateValue}</dd></div>
-      <div class="byline-item"><dt class="byline-label">Author</dt><dd class="byline-value">Arnav Patnaik<span class="byline-sub">{d.arnavPosition}</span></dd></div>
+      <div class="byline-item"><dt class="byline-label">Author</dt><dd class="byline-value"><a href="/about">Arnav Patnaik</a><span class="byline-sub">{d.arnavPosition}</span></dd></div>
     </dl>
     <div class="article-pullquote">
       <p class="pullquote-text">&ldquo;{d.quote}&rdquo;</p>
@@ -44,10 +48,10 @@ const dateValue = d.publishedLabel ?? d.dateLabel;
 
   <div class="article-content article-content--solo">
     <div class="article-body">
-      <h2>{d.title}</h2>
-      <h2 id="abstract">Abstract:</h2>
+      <h2 id="abstract">Abstract</h2>
       <Content />
       <p>Check out the full version here: {d.links.map((l, i) => <>{i > 0 && ', '}<a href={l.url} target="_blank" rel="noopener noreferrer">{l.label}<span class="sr-only"> (opens in a new tab)</span></a></>)}</p>
+      {groundwater && <p>See my role in the <a href="/projects/groundwater-arsenic-decision-support">Bangladesh groundwater arsenic decision-support project</a>.</p>}
     </div>
   </div>
 

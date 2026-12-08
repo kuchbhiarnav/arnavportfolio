@@ -65,6 +65,17 @@ describe('metadata', () => {
     const cs = pages.find((p) => p.route === '/projects/groundwater-arsenic-decision-support')!;
     expect(JSON.parse(cs.doc.querySelector('script[type="application/ld+json"]')!.textContent!)['@type']).toBe('Article');
   });
+  it('uses the same person identifier on the profile and in project and research bylines', () => {
+    const schema = (route: string) => [...pages.find((p) => p.route === route)!.doc.querySelectorAll('script[type="application/ld+json"]')]
+      .map((script) => JSON.parse(script.textContent!));
+    const profile = schema('/about').find((item) => item['@type'] === 'ProfilePage');
+    const person = profile.mainEntity;
+    expect(person.url).toBe('https://arnavpatnaik.in/about');
+    expect(person.alumniOf.name).toBe('Chandigarh University');
+    expect(schema('/').find((item) => item['@type'] === 'Person')['@id']).toBe(person['@id']);
+    expect(schema('/projects/project/ad-hoc-analysis-consumer-goods')[0].author['@id']).toBe(person['@id']);
+    expect(schema('/research/gsa-connects-2025-arsenic-mitigation')[0].author.some((author: Record<string, string>) => author['@id'] === person['@id'])).toBe(true);
+  });
 });
 
 describe('truthful content', () => {
@@ -173,5 +184,18 @@ describe('weight budgets', () => {
   it('does not ship the old heavy assets', () => {
     for (const f of ['introvid.mp4', 'Degree.jpg', 'Degree.pdf', 'resume.pdf', 'article1.jpg', 'project1.png']) expect(existsSync(join(DIST, f)), f).toBe(false);
     expect(statSync(join(DIST, 'og', 'default.jpg')).size).toBeLessThan(300_000);
+  });
+  it('leaves portfolio videos paused with native controls and defers the booking calendar', () => {
+    for (const p of pages) {
+      for (const video of p.doc.querySelectorAll('#intro-video, .project-video-hero video')) {
+        expect(video.hasAttribute('autoplay'), p.route).toBe(false);
+        expect(video.getAttribute('preload'), p.route).toBe('none');
+        expect(video.hasAttribute('controls'), p.route).toBe(true);
+      }
+    }
+    const contact = pages.find((p) => p.route === '/contact')!.doc;
+    expect(contact.querySelector('.wt-front')?.getAttribute('aria-expanded')).toBe('false');
+    expect(contact.querySelector('.wt-cal iframe')).toBeNull();
+    expect(contact.querySelector('main [data-track="booking_link_click"]')).toBeTruthy();
   });
 });

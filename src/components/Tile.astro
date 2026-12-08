@@ -20,7 +20,16 @@ const { n, name, href, dialog, cover, coverAlt = '', logo, logoAlt = '', video, 
 ---
 <article class:list={[all ? 'all-project-card' : 'project-card', 'reveal']} data-kind={kind}>
   <div class={all ? 'all-project-img' : 'project-img'}>
-    {video ? <div class="tile-media project-img-inner">{logo ? <div class="cover-logo tile-thumb"><Image src={logo} alt={logoAlt} width={640} /></div> : <img class="tile-thumb" src={`${video}-thumb.jpg`} alt={coverAlt} width="1280" height="720" loading="lazy" />}<video class="tile-video" src={`${video}.mp4`} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
+    {video ? (
+      <div class="tile-media project-img-inner">
+        {logo ? <div class="cover-logo tile-thumb"><Image src={logo} alt={logoAlt} width={640} loading="lazy" /></div> : (
+          <img class="tile-thumb" src={`${video}-thumb-1280.webp`}
+            srcset={`${video}-thumb-640.webp 640w, ${video}-thumb-1280.webp 1280w`}
+            sizes="(max-width: 768px) 100vw, 50vw" alt={coverAlt} width="1280" height="720" loading="lazy" decoding="async" />
+        )}
+        <video class="tile-video" src={`${video}.mp4`} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+      </div>
+    )
       : cover ? <Image class="project-img-inner" src={cover} alt={coverAlt} width={1100} widths={[640, 1100]} sizes="(max-width: 768px) 100vw, 50vw" loading="lazy" />
       : logo ? <div class="cover-logo project-img-inner"><Image src={logo} alt={logoAlt} width={640} /></div> : null}
   </div>

@@ -11,6 +11,7 @@ import star from '../assets/brand/star.svg';
 import union from '../assets/brand/union.svg';
 import { caseCovers, caseVideos } from '../data/covers';
 import { site } from '../data/site';
+import { personProfile, personReference } from '../data/seo';
 
 const show = (d: { draft: boolean }) => import.meta.env.DEV ? true : !d.draft;
 const cases = (await getCollection('caseStudies', (c) => show(c.data))).filter((c) => !c.data.draft).sort((a, b) => a.data.order - b.data.order);
@@ -18,13 +19,9 @@ const work = (await getCollection('work', (w) => show(w.data))).sort((a, b) => a
 // Same cards, wording and numbering as the Projects page: Work Highlights 01 and 02, Projects 01 and 03.
 const featured = ['ad-hoc-analysis-consumer-goods', 'telangana-tourism-dashboard'].map((id) => ({ p: work.find((w) => w.id === id)!, n: work.findIndex((w) => w.id === id) + 1 })).filter((f) => f.p);
 
-const person = {
-  '@context': 'https://schema.org', '@type': 'Person', name: site.name, jobTitle: 'Product strategy and data analytics', description: site.description,
-  url: Astro.site?.href, sameAs: Object.values(site.links),
-  alumniOf: [{ '@type': 'CollegeOrUniversity', name: 'Chandigarh University' }, { '@type': 'CollegeOrUniversity', name: 'Vrije Universiteit Brussel' }],
-  knowsAbout: ['Climate-risk analytics', 'Environmental data engineering', 'Decision-support systems', 'Parametric insurance'],
-};
-const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.title, alternateName: ['Arnav Patnaik', 'arnavpatnaik.in'], url: Astro.site?.href, author: { '@type': 'Person', name: site.name } };
+const origin = Astro.site!;
+const person = { '@context': 'https://schema.org', ...personProfile(origin) };
+const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.title, alternateName: [site.name, origin.hostname], url: origin.href, author: personReference(origin) };
 ---
 <Base path="/" jsonLd={[person, website]}>
   <section class="hero" aria-label="Introduction">
@@ -35,7 +32,7 @@ const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: si
         <span class="hero-line hero-line-3">Patnaik</span>
       </h1>
       <div class="hero-right">
-        <p class="hero-desc">I work across product, data and strategy, turning <strong>complex problems into clear decisions and useful solutions.</strong></p>
+        <p class="hero-desc">I work across product strategy and data analytics, turning <strong>complex problems into clear decisions and useful solutions.</strong></p>
         <span class="scroll-hint" aria-hidden="true">Scroll for more</span>
       </div>
     </div>
@@ -44,6 +41,7 @@ const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: si
     <div class="hero-actions">
       <a class="btn" href="/projects">Explore my work</a>
       <a class="btn btn--ghost" href={site.cv.href} data-track="cv_download">Download my CV</a>
+      <a class="btn btn--ghost" href="/contact">Get in touch</a>
     </div>
   </div>
 
@@ -75,7 +73,8 @@ const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: si
       <p class="bio-body">
         Along the way, I've worked at the <strong>intersection of data, climate technology, and early-stage startups</strong>:
         preparing 6.37 million arsenic screening records for groundwater-safety research in Bangladesh, reported with co-authors
-        at GSA Connects 2024 and 2025, and researching and wireframing a parametric insurance platform in India. Small milestones,
+        at <a href="/research/gsa-connects-2024-climate-resilient-dss">GSA Connects 2024</a> and <a href="/research/gsa-connects-2025-arsenic-mitigation">2025</a>,
+        and researching and wireframing a <a href="/projects/parametric-insurance-plutas-insure">parametric insurance platform in India</a>. Small milestones,
         honest limits, and a constant curiosity for how data shapes decisions.
       </p>
       <a href="/about" class="bio-link">More about me

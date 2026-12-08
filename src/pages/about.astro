@@ -13,8 +13,9 @@ import marketingCert from '../assets/certificates/udemy-digital-marketing.jpg';
 import { education, roles } from '../data/experience';
 import { rangeNumeric } from '../lib/dates';
 import { site } from '../data/site';
+import { personProfile } from '../data/seo';
 
-const person = { '@context': 'https://schema.org', '@type': 'Person', name: site.name, description: site.description, sameAs: Object.values(site.links) };
+const profile = { '@context': 'https://schema.org', '@type': 'ProfilePage', url: new URL('/about', Astro.site!).href, mainEntity: personProfile(Astro.site!) };
 const certs = [
   { title: 'Microsoft Certified: Power BI Data Analyst Associate', from: 'Microsoft Learn', href: 'https://learn.microsoft.com/en-us/users/arnavpatnaik-4385/credentials/d8b2c5b50305de66?ref=https%3A%2F%2Fwww.linkedin.com%2F', img: msBadge, badge: true },
   { title: 'SQL Beginner to Advanced for Data Professionals', from: 'Codebasics', href: 'https://codebasics.io/certificate/CB-50-24471', img: sqlCert },
@@ -22,10 +23,10 @@ const certs = [
   { title: 'The Complete Digital Marketing Guide: 27 Courses in 1', from: 'Udemy', href: 'https://www.udemy.com/certificate/UC-b113494e-7793-4c8c-935c-963986901ce4/', img: marketingCert },
 ];
 ---
-<Base path="/about" title="About" blueNav description="Arnav Patnaik: from computer science and AI/ML to groundwater research and parametric insurance product work, now studying management in Brussels." jsonLd={person}>
+<Base path="/about" blueNav jsonLd={profile}>
   <section class="about-hero" aria-labelledby="about-title">
     <div class="about-hero-inner">
-      <h1 class="about-hero-title" id="about-title">About</h1>
+      <h1 class="about-hero-title" id="about-title">About<span class="sr-only"> Arnav Patnaik</span></h1>
       <div class="hero-portrait" aria-hidden="true">
         <Image src={portrait} width={1000} height={1200} widths={[540, 800, 1000]} sizes="(max-width: 768px) 45vw, 32vw" alt="" loading="eager" fetchpriority="high" />
       </div>
@@ -35,7 +36,8 @@ const certs = [
   <section class="bio-panel" aria-label="Biography">
     <div class="bio-panel-inner">
       <div class="bio-main">
-        <p>I work at the intersection of data, strategy, and real-world impact. My path runs from a computer science and AI/ML foundation, through applied analytics and environmental research, to climate-tech and insurance product work, with management studies now broadening the business side. Each layer builds on the one before; none replaces it.</p>
+        <p>My path runs from computer science and machine learning, through applied analytics and environmental research, to climate-tech and insurance product work. Each layer builds on the one before.</p>
+        <p>I’m based in Brussels, where I’m pursuing a master’s in management at Vrije Universiteit Brussel. At Plutas.ai, I work on <a href="/projects/parametric-insurance-plutas-insure">parametric insurance product strategy</a>. At Exceldots AB, I built Power BI dashboards for <a href="/projects/groundwater-arsenic-decision-support">groundwater arsenic decision support in Bangladesh</a>.</p>
         <p>Outside of work, I'm constantly exploring the world that data tries to explain. I love to travel, practice street photography to sharpen my creative edge, and cook while learning new languages to better understand the places I visit. These experiences shape how I see systems, patterns, and people.</p>
         <p>I value clarity, context, and work that connects deeply with the world it aims to serve.</p>
       </div>
@@ -54,7 +56,7 @@ const certs = [
           <h2>Contact</h2>
           <ul>
             <li><a href={`mailto:${site.email}?subject=${encodeURIComponent('Collaboration enquiry [AP-000000-0000]')}&body=${encodeURIComponent('Hello Arnav,\n\nI would like to explore a collaboration with you.\n\nAbout me / my organisation:\n- Name:\n- Organisation and role:\n\nAbout the opportunity:\n- What it is about:\n- How you could contribute:\n- Expected timeline:\n- Budget or compensation (if known):\n\nBest way to reach me (email, phone or WhatsApp) and when:\n\nBest regards,\n')}`} data-ticket-mail>email</a></li>
-            <li><a href={site.links.linkedin} target="_blank" rel="noopener noreferrer">linkedin<span class="sr-only"> (opens in a new tab)</span></a></li>
+            <li><a href={site.links.linkedin} target="_blank" rel="noopener noreferrer" data-track="linkedin_click">linkedin<span class="sr-only"> (opens in a new tab)</span></a></li>
             <li><a href={site.links.github} target="_blank" rel="noopener noreferrer">github<span class="sr-only"> (opens in a new tab)</span></a></li>
             <li><a href={site.links.researchgate} target="_blank" rel="noopener noreferrer">researchgate<span class="sr-only"> (opens in a new tab)</span></a></li>
             <li><a href={site.cv.href} target="_blank" rel="noopener noreferrer" data-track="cv_download">resume<span class="sr-only"> (PDF, opens in a new tab)</span></a></li>

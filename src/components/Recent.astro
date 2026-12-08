@@ -9,10 +9,10 @@ const cases = (await getCollection('caseStudies', (c) => !c.data.draft)).map((c)
   href: `/projects/${c.id}`, title: c.data.shortTitle, desc: c.data.cardLine ?? c.data.summary, tag: 'Work Highlight', order: c.data.order,
   logo: caseCovers[c.id]?.logo, logoAlt: caseCovers[c.id]?.alt ?? '', img: undefined as ImageMetadata | undefined, imgAlt: '', thumb: undefined as string | undefined,
 }));
-// The numbered thumbnail (/media/projects/N-thumb.jpg) is the same picture the Projects page shows, N being the project's position there.
+// The numbered thumbnail is the same picture shown on the Projects page, using the project's position there.
 const projects = (await getCollection('work', (w) => !w.data.draft)).sort((a, b) => a.data.order - b.data.order).map((w, idx) => ({
   href: `/projects/project/${w.id}`, title: w.data.cardTitle ?? w.data.title, desc: w.data.cardContext ?? w.data.summary, tag: 'Project', order: 10 + w.data.order,
-  logo: undefined as ImageMetadata | undefined, logoAlt: '', img: undefined as ImageMetadata | undefined, imgAlt: `Preview of ${w.data.cardTitle ?? w.data.title}`, thumb: `/media/projects/${idx + 1}-thumb.jpg`,
+  logo: undefined as ImageMetadata | undefined, logoAlt: '', img: undefined as ImageMetadata | undefined, imgAlt: `Preview of ${w.data.cardTitle ?? w.data.title}`, thumb: `/media/projects/${idx + 1}-thumb-640.webp`,
 }));
 const items = [...cases, ...projects].filter((i) => i.href !== exclude).sort((a, b) => a.order - b.order).slice(0, 3);
 ---

@@ -5,6 +5,7 @@ import Base from '../../../layouts/Base.astro';
 import Recent from '../../../components/Recent.astro';
 import PowerBIEmbed from '../../../components/PowerBiEmbed.astro';
 import { iconFor, initials } from '../../../data/toolIcons';
+import { personReference } from '../../../data/seo';
 
 export async function getStaticPaths() {
   const all = await getCollection('work', (w) => import.meta.env.DEV || !w.data.draft);
@@ -13,7 +14,14 @@ export async function getStaticPaths() {
 }
 const { entry, n } = Astro.props;
 const d = entry.data;
-const cover = true;
+const path = `/projects/project/${entry.id}`;
+const poster = `/media/projects/${n}.jpg`;
+const article = {
+  '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.summary,
+  url: new URL(path, Astro.site!).href,
+  author: personReference(Astro.site!),
+  image: new URL(poster, Astro.site!).href,
+};
 const { Content, headings } = await render(entry);
 // With a dashboard, the report sits straight after the Overview, ahead of "My contribution".
 const html = entry.rendered?.html ?? '';
@@ -22,13 +30,13 @@ const intro = d.dashboard && cut > 0 ? html.slice(0, cut) : null;
 const rest = cut > 0 ? html.slice(cut) : '';
 const toc = [...headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, text: h.text })), ...(d.toolGroups.length > 0 ? [{ id: 'tools', text: 'Tools' }] : [])];
 ---
-<Base path={`/projects/project/${entry.id}`} title={d.title} description={d.summary} ogType="article">
+<Base path={path} title={d.title} description={d.summary} ogType="article" jsonLd={article}>
   <header class="article-detail-header">
     <div class="article-detail-meta"><span>Project 0{n}</span></div>
     <h1 class="article-detail-title">{d.title}</h1>
     <p class="article-detail-sub">{d.summary}</p>
   </header>
-  {cover && <div class="article-detail-hero project-video-hero"><video src={`/media/projects/${n}-4k.mp4`} poster={`/media/projects/${n}.jpg`} autoplay muted loop playsinline preload="metadata" aria-label={`Screen recording of ${d.title}`}></video></div>}
+  <div class="article-detail-hero project-video-hero"><video src={`/media/projects/${n}-4k.mp4`} poster={poster} playsinline controls preload="none" aria-label={`Screen recording of ${d.title}`}></video></div>
 
   <div class="article-content">
     <div class="article-byline-meta">
@@ -74,9 +82,5 @@ const toc = [...headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, 
     </article>
   </div>
 
-  <Recent exclude={`/projects/project/${entry.id}`} />
-  <script>
-    // Reduced motion: keep the still poster instead of autoplaying.
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelector<HTMLVideoElement>('.project-video-hero video')?.pause();
-  </script>
+  <Recent exclude={path} />
 </Base>

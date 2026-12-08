@@ -11,7 +11,7 @@ const show = (d: { draft: boolean }) => import.meta.env.DEV ? true : !d.draft;
 const cases = (await getCollection('caseStudies', (c) => show(c.data))).filter((c) => !c.data.draft).sort((a, b) => a.data.order - b.data.order);
 const work = (await getCollection('work', (w) => show(w.data))).sort((a, b) => a.data.order - b.data.order);
 ---
-<Base path="/projects" title="Projects" blueNav description="Work highlights on groundwater arsenic decision support and a parametric insurance platform, plus data and analytics projects.">
+<Base path="/projects" blueNav>
   <section class="projects-hero" aria-labelledby="work-title">
     <div class="projects-hero-inner projects-hero-row">
       <h1 class="projects-hero-title" id="work-title">Projects</h1>
@@ -63,12 +63,12 @@ const work = (await getCollection('work', (w) => show(w.data))).sort((a, b) => a
   // The hero portrait is a transparent video (VP9 with alpha). Browsers that cannot show the transparency (Safari draws it on black)
   // and visitors who prefer reduced motion keep the still image. The check draws one frame and reads the corner pixel, so it never
   // relies on guessing the browser. The .mov is known to carry alpha, so it skips that check.
-  // Safari and every iPhone browser draw WebM transparency on black, so they get an HEVC-with-alpha copy (.mov) that they do support.
+  // Safari gets an HEVC-with-alpha copy (.mov). Touch-first devices keep the still portrait.
   const ua = navigator.userAgent;
   const apple = /AppleWebKit/.test(ua) && !/Chrome\/|Chromium|Edg\/|Android/.test(ua);
-  document.querySelectorAll<HTMLElement>('[data-pointer]').forEach((box) => {
+  const animatePointer = () => document.querySelectorAll<HTMLElement>('[data-pointer]').forEach((box) => {
     const v = box.querySelector<HTMLVideoElement>('video');
-    if (!v || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!v || !matchMedia('(min-width: 769px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) return;
     const useMov = apple && !!v.canPlayType('video/mp4; codecs="hvc1"');
     if (!useMov && !v.canPlayType('video/webm; codecs="vp9"')) return;
     v.addEventListener('loadeddata', () => {
@@ -85,4 +85,6 @@ const work = (await getCollection('work', (w) => show(w.data))).sort((a, b) => a
     v.src = useMov ? v.dataset.srcApple! : v.dataset.src!;
     v.load();
   });
+  if (document.readyState === 'complete') animatePointer();
+  else window.addEventListener('load', animatePointer, { once: true });
 </script>

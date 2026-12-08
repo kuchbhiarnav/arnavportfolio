@@ -3,7 +3,7 @@ import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Recent from '../../components/Recent.astro';
 import ThresholdExplainer from '../../components/ThresholdExplainer';
-import { site } from '../../data/site';
+import { personReference } from '../../data/seo';
 import { caseVideos } from '../../data/covers';
 const video = caseVideos[Astro.props.entry.id];
 import { Image } from 'astro:assets';
@@ -37,7 +37,8 @@ const sections = [
 const abs = (p: string) => (Astro.site ? new URL(p, Astro.site).href : undefined);
 const article = {
   '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.summary,
-  author: { '@type': 'Person', name: site.name },
+  author: personReference(Astro.site!),
+  image: video && abs(video.poster),
   dateModified: d.updated, // the page's review date, never an invented publication date
   url: abs(`/projects/${entry.id}`),
 };
@@ -50,7 +51,7 @@ const ext = (u: string) => u.startsWith('http');
     <h1 class="article-detail-title">{d.title}</h1>
     <p class="article-detail-sub">{d.summary}</p>
   </header>
-  {video && <div class="article-detail-hero project-video-hero"><video src={video.page} poster={video.poster} autoplay muted loop playsinline controls controlslist="nodownload" preload="metadata" aria-label={`${video.label}. Muted by default; use the video controls to unmute.`}></video></div>}
+  {video && <div class="article-detail-hero project-video-hero"><video src={video.page} poster={video.poster} playsinline controls controlslist="nodownload" preload="none" aria-label={video.label}></video></div>}
 
   <div class="article-content">
     <div class="article-byline-meta">
@@ -117,6 +118,9 @@ const ext = (u: string) => u.startsWith('http');
             {d.outputNotes.map((x) => { const l = labelled(x); return <li>{l ? <><strong>{l[0]}:</strong> {l[1]}</> : x}</li>; })}
             {d.outputs.map((o) => <li><a href={o.url} target={ext(o.url) ? '_blank' : undefined} rel={ext(o.url) ? 'noopener noreferrer' : undefined}>{o.label}{ext(o.url) && <span class="sr-only"> (opens in a new tab)</span>}</a></li>)}
           </ul>
+          {entry.id === 'groundwater-arsenic-decision-support' && (
+            <p>Read the co-authored abstracts from <a href="/research/gsa-connects-2024-climate-resilient-dss">GSA Connects 2024</a> and <a href="/research/gsa-connects-2025-arsenic-mitigation">GSA Connects 2025</a>.</p>
+          )}
         </section>
       )}
 
@@ -154,8 +158,4 @@ const ext = (u: string) => u.startsWith('http');
   </div>
 
   <Recent exclude={`/projects/${entry.id}`} />
-  <script>
-    // Reduced motion: keep the first frame instead of autoplaying; the controls start it.
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelector<HTMLVideoElement>('.project-video-hero video')?.pause();
-  </script>
 </Base>
